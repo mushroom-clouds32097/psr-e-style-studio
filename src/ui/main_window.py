@@ -165,12 +165,12 @@ class MainWindow(QMainWindow):
         self.random_btn.clicked.connect(lambda _checked=False: self.action_random_generate())
         tb.addWidget(self.random_btn)
 
-        export_btn = QPushButton("Export .sty")
-        export_btn.setObjectName("exportBtn")
-        set_btn_icon(export_btn, "export")
-        export_btn.setToolTip("Validate and export PSR-E .sty to PC (Ctrl+E)")
-        export_btn.clicked.connect(self.action_export_sty)
-        tb.addWidget(export_btn)
+        self.export_btn = QPushButton("Export .sty")
+        self.export_btn.setObjectName("exportBtn")
+        set_btn_icon(self.export_btn, "export")
+        self.export_btn.setToolTip("Validate and export PSR-E .sty to PC (Ctrl+E)")
+        self.export_btn.clicked.connect(self.action_export_sty)
+        tb.addWidget(self.export_btn)
 
         tb.addSeparator()
 

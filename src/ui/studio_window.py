@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from pathlib import Path
 
+from PySide6.QtCore import QTimer
 from PySide6.QtGui import QAction
 from PySide6.QtWidgets import (
     QButtonGroup,
@@ -24,6 +25,7 @@ from .converter_view import ConverterView
 from .icons import make_icon, set_btn_icon
 from .main_window import MainWindow
 from .preview_view import PreviewModeView
+from .tour import GuidedTourOverlay, TourStepDef, has_completed_tour
 
 
 class StudioWindow(QMainWindow):
@@ -112,12 +114,15 @@ class StudioWindow(QMainWindow):
 
         self.setCentralWidget(central)
         self._build_menu_bar()
+        self._tour_overlay = GuidedTourOverlay(self, self._build_tour_steps())
         self.statusBar().showMessage("Ready")
 
         if initial_style_path is not None and Path(initial_style_path).is_file():
             self._switch_to_preview()
             self.preview_tab_btn.setChecked(True)
             self.preview.load_style_file(initial_style_path, auto_play=enable_audio_hardware)
+        elif enable_audio_hardware and not has_completed_tour():
+            QTimer.singleShot(350, self.start_guided_tour)
 
     def _build_menu_bar(self) -> None:
         mb = self.menuBar()
@@ -164,7 +169,132 @@ class StudioWindow(QMainWindow):
 
         # Help menu
         help_menu = mb.addMenu("&Help")
+        self._add_action(help_menu, "Start Guided Tour", "play", self.start_guided_tour, "F1")
+        help_menu.addSeparator()
         self._add_action(help_menu, "About PSR-E Style Studio", "check", self._show_about)
+
+    def start_guided_tour(self) -> None:
+        """Launch the interactive spotlight tour walking through every major button."""
+        self._stop_other_audio("composer")
+        self._tour_overlay.start()
+
+    def _build_tour_steps(self) -> list[TourStepDef]:
+        return [
+            TourStepDef(
+                "Welcome to PSR-E Style Studio!",
+                "This quick interactive tour walks you through every major tool in the app. Use Next/Back (or arrow keys) and Esc anytime to skip.",
+                lambda: self.composer_tab_btn,
+                lambda: self._select_mode(0),
+            ),
+            TourStepDef(
+                "Style Composer Tab",
+                "Build brand-new 2-main Yamaha PSR-E styles from scratch with a drum sequencer, piano roll, mixer, and CASM rules.",
+                lambda: self.composer_tab_btn,
+                lambda: self._select_mode(0),
+            ),
+            TourStepDef(
+                "Top Menu Bar (File, Tools, Playback)",
+                "Open/save .json projects, import .sty files, load custom PSR-E Voice Lists (CSV/JSON), run batch conversions, or restart this tour anytime via Help → Start Guided Tour (F1).",
+                lambda: self.menuBar(),
+                lambda: self._select_mode(0),
+            ),
+            TourStepDef(
+                "Random Generate",
+                "Click this for a fresh, cohesive 2-main style with matched genre tempo, meter (3/4 or 4/4), voices, drums, bass, chords, and fills—always PSR-E valid.",
+                lambda: self.composer.random_btn,
+                lambda: self._select_mode(0),
+            ),
+            TourStepDef(
+                "Export .sty",
+                "Runs strict PSR-E SFF1 validation (Ch 9–16, drum banks, Measure 1 setup, ~50 KB limit) and saves your finished .sty file directly to your PC.",
+                lambda: self.composer.export_btn if hasattr(self.composer, "export_btn") else self.composer.random_btn,
+                lambda: self._select_mode(0),
+            ),
+            TourStepDef(
+                "Play / Stop & Live Monitoring",
+                "Start or stop the real-time looped preview over your selected Windows MIDI Out port (like your Yamaha PSR-E over USB-TO-HOST).",
+                lambda: self.composer.play_btn,
+                lambda: self._select_mode(0),
+            ),
+            TourStepDef(
+                "MIDI Out Port Selector",
+                "Choose your connected Yamaha keyboard (or Windows synth). Edits update live playback immediately.",
+                lambda: self.composer.port_combo,
+                lambda: self._select_mode(0),
+            ),
+            TourStepDef(
+                "Drum Sequencer / Piano Roll",
+                "Switch channels on the right to edit Ch 9–10 drums in the 16-step grid, or Ch 11–16 bass/chords/pads in the Piano Roll with C Major / CM7 chord guides.",
+                lambda: self.composer.editor_stack,
+                lambda: self._select_mode(0),
+            ),
+            TourStepDef(
+                "Voices & Mixer / CASM Rules",
+                "Pick voices from the searchable dropdown, adjust Vol/Pan/Reverb/Chorus, Mute/Solo tracks, or edit 27-byte CASM transposition rules (NTR, NTT, RTR, note range).",
+                lambda: self.composer.right_tabs,
+                lambda: self._select_mode(0),
+            ),
+            TourStepDef(
+                "Chord Audition & Live Keyboard Input",
+                "Click C, Dm, F, G7, Am—or enable Listen to Keyboard—to press chords on your Yamaha and hear real-time NTR/NTT transposition before exporting.",
+                lambda: self.composer.chord_bar,
+                lambda: self._select_mode(0),
+            ),
+            TourStepDef(
+                "Style Converter (SFF2 → PSR-E)",
+                "Switch here to convert high-end PSR-S, PSR-SX, Tyros, and Genos styles (SFF2 / 4-main) into clean PSR-E 2-main SFF1 files.",
+                lambda: self.converter_tab_btn,
+                lambda: self._select_mode(1),
+            ),
+            TourStepDef(
+                "Open High-End Style",
+                "Load any .sty, .prs, .pst, .sst, .bcs, or .fps file. The app detects SFF2 Ctb2 blocks, Guitar NTR, MegaVoices, high drum kits, and >50 KB sizes automatically.",
+                lambda: self.converter.open_btn,
+                lambda: self._select_mode(1),
+            ),
+            TourStepDef(
+                "Batch Folder Converter",
+                "Point at an entire folder full of mixed SFF1/SFF2 styles to convert them all unattended—with automatic previous-section fallback (e.g. Main D → C → B → A).",
+                lambda: self.converter.batch_btn,
+                lambda: self._select_mode(1),
+            ),
+            TourStepDef(
+                "Reset to Default",
+                "Restore all section mappings, voice remaps, track mutes, and conversion options back to how the style looked when first opened.",
+                lambda: self.converter.reset_btn,
+                lambda: self._select_mode(1),
+            ),
+            TourStepDef(
+                "Open in Composer",
+                "Send your converted style directly into the Style Composer to tweak notes, mixer levels, or CASM rules further.",
+                lambda: self.converter.send_btn,
+                lambda: self._select_mode(1),
+            ),
+            TourStepDef(
+                "Convert & Save PSR-E .sty",
+                "Compile, validate, and save the down-converted PSR-E .sty file straight to disk (muted tracks are stripped completely).",
+                lambda: self.converter.export_btn,
+                lambda: self._select_mode(1),
+            ),
+            TourStepDef(
+                "Preview Mode",
+                "Double-clicking any .sty file in Windows opens right here! Auto-plays Intro → Main (2 bars) → Fill → Next Main → Fill → Ending → Stop.",
+                lambda: self.preview_tab_btn,
+                lambda: self._select_mode(2),
+            ),
+            TourStepDef(
+                "Play Full Preview Tour",
+                "Audition the complete arranger walkthrough automatically, or click any section button below to loop it immediately.",
+                lambda: self.preview.play_tour_btn,
+                lambda: self._select_mode(2),
+            ),
+            TourStepDef(
+                "Open in Studio",
+                "Love the style? Jump straight into the Style Composer to edit it—or use Open in Converter to down-convert high-end styles!",
+                lambda: self.preview.open_studio_btn,
+                lambda: self._select_mode(2),
+            ),
+        ]
 
     def _add_action(self, menu, label: str, icon_name: str, slot, shortcut: str | None = None) -> QAction:
         act = QAction(make_icon(icon_name), label, self)

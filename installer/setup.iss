@@ -1,6 +1,6 @@
 ; Inno Setup script for PSR-E Style Studio (Composer, Converter & Preview Mode)
 #define MyAppName "PSR-E Style Studio"
-#define MyAppVersion "1.0.0"
+#define MyAppVersion "1.1.0"
 #define MyAppPublisher "Dipan Ambaly"
 #define MyAppExeName "PSR-E Style Studio.exe"
 #define MyProgId "PSREStyleStudio.Style"

@@ -34,6 +34,8 @@ Download **`PSR-E_Style_Studio_Setup.exe`** from the [Releases](https://github.c
    - Automated **Preview Tour**: Intro once → Main A (2 bars) → Fill In AA → Main B (2 bars) → Fill In BB *(+ Main C/D if present)* → Ending once → Stop
    - Instant section jump buttons, preset chord buttons (`Raw`, `C`, `Dm`, `F`, `G7`, `Am`), live **MIDI In** keyboard input, auto-remapping of MegaVoices/Ctb2 for playback, **Open in Studio**, and **Open in Converter**
 
+- **Interactive Guided Tour (`F1` / Help → Start Guided Tour):** First-run spotlight walkthrough pointing directly at every major button across Composer, Converter, and Preview Mode.
+
 ## Run from Source & Tests
 
 ```powershell

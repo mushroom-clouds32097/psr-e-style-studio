@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "psr-e-style-studio"
-version = "1.0.0"
+version = "1.1.0"
 description = "PSR-E Style Studio — Composer, SFF2 Converter & Preview Mode for Yamaha PSR-E styles"
 requires-python = ">=3.11"
 dependencies = [
