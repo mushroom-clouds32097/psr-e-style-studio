@@ -32,7 +32,7 @@ def has_completed_tour() -> bool:
     """Return True if the user has already completed or skipped the first-run tour."""
     try:
         data = json.loads(SETTINGS_PATH.read_text(encoding="utf-8"))
-        return bool(data.get("tour_completed", False))
+        return isinstance(data, dict) and bool(data.get("tour_completed", False))
     except (OSError, ValueError):
         return False
 
@@ -44,7 +44,9 @@ def mark_tour_completed() -> None:
         data: dict = {}
         if SETTINGS_PATH.exists():
             try:
-                data = json.loads(SETTINGS_PATH.read_text(encoding="utf-8"))
+                loaded = json.loads(SETTINGS_PATH.read_text(encoding="utf-8"))
+                if isinstance(loaded, dict):
+                    data = loaded
             except ValueError:
                 data = {}
         data["tour_completed"] = True
@@ -198,7 +200,9 @@ class GuidedTourOverlay(QWidget):
         if step.before_show is not None:
             step.before_show()
         # Let layout settle after switching tabs
-        self.parentWidget().layout().activate()
+        parent_layout = self.parentWidget().layout() if self.parentWidget() is not None else None
+        if parent_layout is not None:
+            parent_layout.activate()
         self._step_badge.setText(f"STEP {index + 1} OF {len(self._steps)}")
         self._title_lbl.setText(step.title)
         self._body_lbl.setText(step.body)

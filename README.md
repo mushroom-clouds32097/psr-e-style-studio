@@ -4,14 +4,26 @@
 
 # PSR-E Style Studio
 
-An OLED-black Windows desktop suite for **composing**, **converting (SFF2 / 4-main → PSR-E 2-main SFF1)**, and **previewing** Yamaha PSR-E accompaniment styles (targeting models such as the **PSR-E353**, **PSR-E373**, and **PSR-E473**).
+An OLED-black desktop suite for Windows and Linux for **composing**, **converting (SFF2 / 4-main → PSR-E 2-main SFF1)**, and **previewing** Yamaha PSR-E accompaniment styles (targeting models such as the **PSR-E353**, **PSR-E373**, and **PSR-E473**).
 
-## Download (Windows Installer)
+## Download
 
+### Windows Installer
 Download **`PSR-E_Style_Studio_Setup.exe`** from the [Releases](https://github.com/mushroom-clouds32097/psr-e-style-studio/releases) page—no Python required. The installer includes:
 - Native Windows **`.sty`** file association (double-click any `.sty` to launch directly into **Preview Mode**)
 - Native **Open With** entries (with custom app icon) for `.sty`, `.prs`, `.pst`, `.sst`, `.bcs`, and `.fps`
 - Optional Desktop shortcut and clean uninstaller
+
+### Linux (x86_64)
+Download **`PSR-E_Style_Studio_v1.1.1_Linux_x86_64.tar.gz`** from the [Releases](https://github.com/mushroom-clouds32097/psr-e-style-studio/releases) page (built automatically on Ubuntu via GitHub Actions):
+
+```bash
+tar -xzf PSR-E_Style_Studio_v1.1.1_Linux_x86_64.tar.gz
+cd "PSR-E Style Studio"
+./PSR-E\ Style\ Studio
+```
+
+Optional: run `./install-desktop.sh` to add an app-menu launcher, icon, and `.sty` / `.prs` / `.pst` **Open With** association (`./install-desktop.sh --uninstall` removes it). On minimal Linux systems, you may need Qt/XCB runtime libraries (`libxcb-cursor0`, `libxkbcommon-x11-0`, `libegl1`, `libgl1`) and ALSA/JACK access for USB MIDI.
 
 ## Three Modes in One App
 

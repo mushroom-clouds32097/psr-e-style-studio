@@ -115,6 +115,7 @@ class StudioWindow(QMainWindow):
         self.setCentralWidget(central)
         self._build_menu_bar()
         self._tour_overlay = GuidedTourOverlay(self, self._build_tour_steps())
+        self._auto_tour_pending = False
         self.statusBar().showMessage("Ready")
 
         if initial_style_path is not None and Path(initial_style_path).is_file():
@@ -122,7 +123,13 @@ class StudioWindow(QMainWindow):
             self.preview_tab_btn.setChecked(True)
             self.preview.load_style_file(initial_style_path, auto_play=enable_audio_hardware)
         elif enable_audio_hardware and not has_completed_tour():
-            QTimer.singleShot(350, self.start_guided_tour)
+            self._auto_tour_pending = True
+
+    def showEvent(self, event) -> None:
+        super().showEvent(event)
+        if self._auto_tour_pending:
+            self._auto_tour_pending = False
+            QTimer.singleShot(250, self, self.start_guided_tour)
 
     def _build_menu_bar(self) -> None:
         mb = self.menuBar()
