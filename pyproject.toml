@@ -1,0 +1,24 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "psr-e-style-studio"
+version = "1.0.0"
+description = "PSR-E Style Studio — Composer, SFF2 Converter & Preview Mode for Yamaha PSR-E styles"
+requires-python = ">=3.11"
+dependencies = [
+    "PySide6>=6.6",
+    "python-rtmidi>=1.5",
+]
+
+[project.optional-dependencies]
+fluidsynth = ["pyfluidsynth>=1.3"]
+dev = ["pytest>=8.0"]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["tests"]

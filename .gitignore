@@ -1,0 +1,32 @@
+# Python
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Build / Packaging
+build/
+dist/
+*.spec
+
+# Excluded third-party reference / converted sample styles
+samples/reference.sty
+samples/reference.json
+samples/roundtrip.sty
+samples/roundtrip_exact.sty
+samples/sff2_ref.prs
+samples/sff2_ref_psre.sty
+samples/sff1_4main_ref.pst
+samples/sff1_4main_ref_psre.sty
+
+# OS / Editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.log
