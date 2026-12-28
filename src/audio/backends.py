@@ -37,14 +37,19 @@ class MidiOutputBackend(Protocol):
 
 
 def list_midi_output_ports() -> list[str]:
-    """Return names of available system MIDI output ports (Windows MME / USB-TO-HOST)."""
+    """Return names of available system MIDI output ports (USB-TO-HOST / ALSA / CoreMIDI)."""
     try:
         import rtmidi
     except ImportError:
         return []
-    midi_out = rtmidi.MidiOut()
+    try:
+        midi_out = rtmidi.MidiOut()
+    except Exception:
+        return []
     try:
         return list(midi_out.get_ports())
+    except Exception:
+        return []
     finally:
         midi_out.delete()
 

@@ -17,9 +17,14 @@ def list_midi_input_ports() -> list[str]:
         import rtmidi
     except ImportError:
         return []
-    midi_in = rtmidi.MidiIn()
+    try:
+        midi_in = rtmidi.MidiIn()
+    except Exception:
+        return []
     try:
         return list(midi_in.get_ports())
+    except Exception:
+        return []
     finally:
         midi_in.delete()
 
