@@ -14,8 +14,16 @@ Download **`PSR-E_Style_Studio_Setup.exe`** from the [Releases](https://github.c
 - Native **Open With** entries (with custom app icon) for `.sty`, `.prs`, `.pst`, `.sst`, `.bcs`, and `.fps`
 - Optional Desktop shortcut and clean uninstaller
 
-### Linux (x86_64)
-Download **`PSR-E_Style_Studio_v1.1.1_Linux_x86_64.tar.gz`** from the [Releases](https://github.com/mushroom-clouds32097/psr-e-style-studio/releases) page (built automatically on Ubuntu via GitHub Actions):
+### Linux (x86_64) — AppImage (recommended)
+Download **`PSR-E_Style_Studio_v1.1.1-x86_64.AppImage`** from the [Releases](https://github.com/mushroom-clouds32097/psr-e-style-studio/releases) page:
+
+```bash
+chmod +x PSR-E_Style_Studio_v1.1.1-x86_64.AppImage
+./PSR-E_Style_Studio_v1.1.1-x86_64.AppImage
+```
+*(Or right-click the file → **Properties → Executable as Program**, then double-click it. If your distro supports Gear Lever / AppImageLauncher, you can also integrate it into your app menu with one click.)*
+
+Alternatively, download **`PSR-E_Style_Studio_v1.1.1_Linux_x86_64.tar.gz`**:
 
 ```bash
 tar -xzf PSR-E_Style_Studio_v1.1.1_Linux_x86_64.tar.gz
@@ -23,7 +31,7 @@ cd "PSR-E Style Studio"
 ./PSR-E\ Style\ Studio
 ```
 
-Optional: run `./install-desktop.sh` to add an app-menu launcher, icon, and `.sty` / `.prs` / `.pst` **Open With** association (`./install-desktop.sh --uninstall` removes it). On minimal Linux systems, you may need Qt/XCB runtime libraries (`libxcb-cursor0`, `libxkbcommon-x11-0`, `libegl1`, `libgl1`) and ALSA/JACK access for USB MIDI.
+Optional (tarball): run `./install-desktop.sh` to add an app-menu launcher, icon, and `.sty` / `.prs` / `.pst` **Open With** association (`./install-desktop.sh --uninstall` removes it). On minimal Linux systems (e.g. Fedora), you may need Qt/XCB and ALSA runtime libraries.
 
 ## Three Modes in One App
 
